@@ -22,24 +22,47 @@
     }
     .logo { font-size: 36px; font-weight: 900; color: var(--gold); margin: 0; }
     .tagline { color: var(--muted); font-size: 13px; margin: 4px 0 16px; }
-    .field { width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--gold-soft); background: #0d0c0b; color: var(--text); font-size: 15px; margin-bottom: 10px; outline: none; }
+    .field {
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      border: 1px solid var(--gold-soft); background: #0d0c0b;
+      color: var(--text); font-size: 15px; margin-bottom: 10px; outline: none;
+    }
     .field:focus { border-color: var(--gold); }
-    .btn { width: 100%; padding: 12px; border-radius: 12px; border: none; background: var(--gold); color: #111; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .btn {
+      width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: var(--gold); color: #111; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-outline { background: transparent; color: var(--gold); border: 1px solid var(--gold-soft); margin-top: 10px; font-size: 13px; padding: 8px; }
-    .customer-bar { display: flex; justify-content: space-between; align-items: center; background: #0d0c0b; border: 1px solid var(--gold-soft); border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+    .btn-outline {
+      background: transparent; color: var(--gold);
+      border: 1px solid var(--gold-soft); margin-top: 10px; font-size: 13px; padding: 8px;
+      border-radius: 10px; cursor: pointer;
+    }
+    .customer-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #0d0c0b; border: 1px solid var(--gold-soft);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px;
+    }
     .stamps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
-    .stamp { aspect-ratio: 1; border-radius: 14px; border: 1.5px dashed var(--gold-soft); background: rgba(255,255,255,0.02); display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 26px; }
+    .stamp {
+      aspect-ratio: 1; border-radius: 14px; border: 1.5px dashed var(--gold-soft);
+      background: rgba(255,255,255,0.02); display: flex; flex-direction: column;
+      justify-content: center; align-items: center; font-size: 26px;
+    }
     .stamp span { font-size: 11px; color: var(--muted); margin-top: 4px; }
     .stamp.active { border: 1.5px solid var(--gold); background: rgba(212,175,55,0.14); }
     .input-group { display: flex; gap: 8px; margin-top: 10px; }
     .input-group .field { margin-bottom: 0; text-align: center; letter-spacing: 4px; font-size: 18px; }
     .input-group .btn { width: auto; padding: 0 16px; white-space: nowrap; }
-    .msg { margin-top: 10px; font-size: 13px; min-height: 20px; }
+    .msg { margin-top: 10px; font-size: 13px; min-height: 20px; word-break: break-word; }
     .msg.err { color: var(--danger); }
     .msg.ok { color: var(--success); }
     .cooldown { margin-top: 6px; font-size: 12px; color: var(--muted); }
-    .ready-box { background: rgba(212,175,55,0.14); border: 1px solid var(--gold); border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px; color: var(--gold); font-weight: 700; }
+    .ready-box {
+      background: rgba(212,175,55,0.14); border: 1px solid var(--gold);
+      border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px;
+      color: var(--gold); font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -50,29 +73,30 @@
     <div id="authBox">
       <input class="field" id="phoneAuth" type="tel" inputmode="numeric" placeholder="رقم الموبايل (مثال: 01012345678)" />
       <input class="field" id="nameAuth" type="text" placeholder="الاسم (مطلوب لأول زيارة فقط)" />
-      <button class="btn" id="authBtn" onclick="loginOrRegister()">دخول / تسجيل الكارت</button>
+      <button class="btn" id="authBtn" type="button" onclick="loginOrRegister()">دخول / تسجيل الكارت</button>
     </div>
 
     <div id="cardBox" style="display:none;">
       <div class="customer-bar">
         <div><strong id="cName"></strong> • <span id="cPhone" style="color:var(--muted)"></span></div>
-        <button class="btn-outline" style="margin:0; padding:4px 10px;" onclick="logout()">تغيير الرقم</button>
+        <button class="btn-outline" type="button" style="margin:0; padding:4px 10px;" onclick="logout()">تغيير الرقم</button>
       </div>
 
       <div class="stamps-grid" id="stampsGrid"></div>
 
       <div id="pinSection" class="input-group">
         <input class="field" id="pinInput" type="text" maxlength="4" inputmode="numeric" placeholder="الرقم السري" />
-        <button class="btn" id="stampBtn" onclick="submitStamp()">سجّل ختم</button>
+        <button class="btn" id="stampBtn" type="button" onclick="submitStamp()">سجّل ختم</button>
       </div>
 
       <div id="readyBox" class="ready-box" style="display:none;">
         🎁 مبروك! كارتك مكتمل — اطلب من الكاشير تأكيد وصرف القهوة السادسة مجاناً.
       </div>
 
-      <div class="msg" id="msg"></div>
       <div class="cooldown" id="cooldownText"></div>
     </div>
+
+    <div class="msg" id="msg"></div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -86,8 +110,25 @@
       PIN_INTERVAL_HOURS: 1
     };
 
-    const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    let sb = null;
     let currentCustomer = null;
+
+    function showMsg(text, type) {
+      const el = document.getElementById('msg');
+      el.textContent = text || '';
+      el.className = `msg ${type || ''}`;
+    }
+
+    function initSupabase() {
+      if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+        showMsg('تعذر تحميل مكتبة Supabase. تأكد من الاتصال بالإنترنت.', 'err');
+        return false;
+      }
+      if (!sb) {
+        sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+      }
+      return true;
+    }
 
     function normalizePhone(raw) {
       return (raw || '').replace(/\D/g, '');
@@ -97,41 +138,72 @@
       const slot = Math.floor(Date.now() / (CONFIG.PIN_INTERVAL_HOURS * 3600 * 1000));
       const str = `${CONFIG.SECRET_SEED}-${slot}`;
       let hash = 0;
-      for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; }
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
       return String(Math.abs(hash) % 9000 + 1000);
     }
 
-    function showMsg(text, type) {
-      const el = document.getElementById('msg');
-      el.textContent = text;
-      el.className = `msg ${type}`;
-    }
-
     async function loginOrRegister() {
+      if (!initSupabase()) return;
       const phone = normalizePhone(document.getElementById('phoneAuth').value);
       const name = document.getElementById('nameAuth').value.trim();
-      if (phone.length < 10) return alert('اكتب رقم موبايل صحيح');
-
-      const { data: existing, error } = await sb.from('customers').select('*').eq('phone', phone).maybeSingle();
-      if (error) return alert('تعذر الاتصال بقاعدة البيانات');
-
-      if (existing) {
-        currentCustomer = existing;
-      } else {
-        if (!name) return alert('ده أول دخول ليك — اكتب اسمك لتسجيل الكارت');
-        const { data: created, error: insErr } = await sb
-          .from('customers').insert({ phone, name, stamps: 0 }).select().single();
-        if (insErr) return alert('حصل خطأ أثناء إنشاء الكارت');
-        currentCustomer = created;
+      if (phone.length < 10) {
+        showMsg('اكتب رقم موبايل صحيح (10 أرقام على الأقل).', 'err');
+        return;
       }
 
-      localStorage.setItem('tarweeqa_phone', phone);
-      renderCustomer();
+      const btn = document.getElementById('authBtn');
+      btn.disabled = true;
+      showMsg('جاري التحقق...', 'ok');
+
+      try {
+        const { data: existing, error } = await sb
+          .from('customers')
+          .select('*')
+          .eq('phone', phone)
+          .maybeSingle();
+
+        if (error) {
+          showMsg('خطأ قاعدة البيانات: ' + error.message, 'err');
+          return;
+        }
+
+        if (existing) {
+          currentCustomer = existing;
+        } else {
+          if (!name) {
+            showMsg('ده أول دخول ليك — اكتب اسمك لتسجيل الكارت.', 'err');
+            return;
+          }
+          const { data: created, error: insErr } = await sb
+            .from('customers')
+            .insert({ phone, name, stamps: 0 })
+            .select()
+            .single();
+
+          if (insErr) {
+            showMsg('خطأ إنشاء الكارت: ' + insErr.message, 'err');
+            return;
+          }
+          currentCustomer = created;
+        }
+
+        localStorage.setItem('tarweeqa_phone', phone);
+        showMsg('', '');
+        renderCustomer();
+      } catch (e) {
+        showMsg('خطأ غير متوقع: ' + (e && e.message ? e.message : e), 'err');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function logout() {
       localStorage.removeItem('tarweeqa_phone');
       currentCustomer = null;
+      showMsg('', '');
       document.getElementById('cardBox').style.display = 'none';
       document.getElementById('authBox').style.display = 'block';
     }
@@ -166,7 +238,7 @@
         if (remMs > 0) {
           btn.disabled = true;
           const mins = Math.ceil(remMs / 60000);
-          cd.textContent = `الختم القادم متاح بعد ${Math.floor(mins/60)} ساعة و ${mins%60} دقيقة`;
+          cd.textContent = `الختم القادم متاح بعد ${Math.floor(mins / 60)} ساعة و ${mins % 60} دقيقة`;
           return;
         }
       }
@@ -175,13 +247,83 @@
     }
 
     async function submitStamp() {
+      if (!initSupabase() || !currentCustomer) return;
       const pin = document.getElementById('pinInput').value.trim();
-      if (pin !== getCurrentPin()) return showMsg('الرقم السري غير صحيح! اسأل الكاشير.', 'err');
-
-      const { data: fresh } = await sb.from('customers').select('*').eq('id', currentCustomer.id).single();
-      if (fresh.last_stamp_at) {
-        const remMs = (new Date(fresh.last_stamp_at).getTime() + CONFIG.COOLDOWN_HOURS * 3600000) - Date.now();
-        if (remMs > 0) return showMsg('لسه بدري على الختم الجديد (الحد ساعتين).', 'err');
+      if (pin !== getCurrentPin()) {
+        showMsg('الرقم السري غير صحيح! اسأل الكاشير.', 'err');
+        return;
       }
 
-      const nextStamps = Math.min(CONFIG.TOTAL_STAMPS
+      const btn = document.getElementById('stampBtn');
+      btn.disabled = true;
+      showMsg('جاري تسجيل الختم...', 'ok');
+
+      try {
+        const { data: fresh, error: fetchErr } = await sb
+          .from('customers')
+          .select('*')
+          .eq('id', currentCustomer.id)
+          .single();
+
+        if (fetchErr) {
+          showMsg('خطأ قراءة البيانات: ' + fetchErr.message, 'err');
+          return;
+        }
+
+        if (fresh.last_stamp_at) {
+          const remMs = (new Date(fresh.last_stamp_at).getTime() + CONFIG.COOLDOWN_HOURS * 3600000) - Date.now();
+          if (remMs > 0) {
+            showMsg('لسه بدري على الختم الجديد (الحد ساعتين).', 'err');
+            return;
+          }
+        }
+
+        const nextStamps = Math.min(CONFIG.TOTAL_STAMPS, fresh.stamps + 1);
+        const { data: updated, error } = await sb
+          .from('customers')
+          .update({
+            stamps: nextStamps,
+            total_coffees: (fresh.total_coffees || 0) + 1,
+            last_stamp_at: new Date().toISOString()
+          })
+          .eq('id', fresh.id)
+          .select()
+          .single();
+
+        if (error) {
+          showMsg('تعذر تسجيل الختم: ' + error.message, 'err');
+          return;
+        }
+
+        await sb.from('visits').insert({ customer_id: fresh.id, action: 'stamp' });
+
+        currentCustomer = updated;
+        document.getElementById('pinInput').value = '';
+        showMsg(
+          nextStamps === CONFIG.TOTAL_STAMPS
+            ? 'مبروك! قهوتك السادسة جاهزة 🎉'
+            : 'تم تسجيل ختمك بنجاح ☕',
+          'ok'
+        );
+        renderCustomer();
+      } catch (e) {
+        showMsg('خطأ غير متوقع: ' + (e && e.message ? e.message : e), 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!initSupabase()) return;
+      const saved = localStorage.getItem('tarweeqa_phone');
+      if (saved) {
+        const { data } = await sb.from('customers').select('*').eq('phone', saved).maybeSingle();
+        if (data) {
+          currentCustomer = data;
+          renderCustomer();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

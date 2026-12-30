@@ -63,12 +63,28 @@
       border-radius: 12px; padding: 12px; margin-top: 10px; font-size: 14px;
       color: var(--gold); font-weight: 700;
     }
+    .brand-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.brand-logo {
+  width: 170px;
+  max-width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--gold-soft);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+  object-fit: cover;
+}
   </style>
 </head>
 <body>
   <div class="card">
-    <h1 class="logo">ترويقة</h1>
-    <p class="tagline">روق مزاجك • كل 5 قهاوي والسادسة هدية ☕</p>
+    <div class="brand-header">
+  <img src="./logo.jpg" alt="ترويقة - روق مزاجك" class="brand-logo" />
+  <p class="tagline">كل 5 قهاوي والسادسة هدية ☕</p>
+</div>
 
     <div id="authBox">
       <input class="field" id="phoneAuth" type="tel" inputmode="numeric" placeholder="رقم الموبايل (مثال: 01012345678)" />

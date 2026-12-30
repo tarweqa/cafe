@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ترويقة - كارت الزيارات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0b0c;
+      --card: #151412;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.25);
+      --text: #f5f0e1;
+      --muted: #a69c85;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1d1a14 0%, var(--bg) 60%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1.5px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 0 0 4px rgba(212, 175, 55, 0.08);
+      text-align: center;
+    }
+    .logo {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 0;
+      line-height: 1.1;
+      text-shadow: 0 2px 12px rgba(212, 175, 55, 0.35);
+    }
+    .tagline {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 4px 0 18px;
+    }
+    .stamps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .stamp {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1.5px dashed var(--gold-soft);
+      background: rgba(255, 255, 255, 0.02);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 28px;
+      transition: all 0.25s ease;
+    }
+    .stamp span {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .stamp.active {
+      border: 1.5px solid var(--gold);
+      background: rgba(212, 175, 55, 0.14);
+      box-shadow: 0 0 14px rgba(212, 175, 55, 0.2);
+    }
+    .stamp.free {
+      border-color: var(--gold);
+    }
+    .stamp.free.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.35), rgba(212,175,55,0.12));
+    }
+    .input-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    input {
+      flex: 1;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--gold-soft);
+      background: #0d0c0b;
+      color: var(--text);
+      font-size: 18px;
+      text-align: center;
+      letter-spacing: 4px;
+      outline: none;
+    }
+    input:focus { border-color: var(--gold); }
+    button {
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--gold);
+      color: #111;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-claim {
+      width: 100%;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #d4af37, #f1d06e);
+    }
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 20px;
+    }
+    .msg.err { color: var(--danger); }
+    .msg.ok { color: var(--success); }
+    .cooldown {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 class="logo">ترويقة</h1>
+    <p class="tagline">روق مزاجك • كل 5 قهاوي والسادسة هدية ☕</p>
+
+    <div class="stamps-grid" id="stampsGrid"></div>
+
+    <div class="input-group" id="pinSection">
+      <input type="text" id="pinInput" maxlength="4" inputmode="numeric" placeholder="الرقم السري" />
+      <button id="stampBtn" onclick="addStamp()">سجّل ختم</button>
+    </div>
+
+    <button class="btn-claim" id="claimBtn" style="display:none;" onclick="claimFreeCoffee()">
+      🎁 استلم القهوة السادسة مجاناً (ابدأ كارت جديد)
+    </button>
+
+    <div class="msg" id="msg"></div>
+    <div class="cooldown" id="cooldownText"></div>
+  </div>
+
+  <script>
+    // ====== الإعدادات (يجب أن تطابق ملف cashier.html) ======
+    const CONFIG = {
+      SECRET_SEED: 'TARWEEQA_2026_SECRET',
+      TOTAL_STAMPS: 6,       // 5 + السادسة مجاناً
+      COOLDOWN_HOURS: 2,     // حد الختم كل ساعتين
+      PIN_INTERVAL_HOURS: 1  // الرقم السري يتغير كل ساعة
+    };
+
+    const STORAGE_STAMPS = 'tarweeqa_stamps_v1';
+    const STORAGE_LAST_TIME = 'tarweeqa_last_stamp_v1';
+
+    function getCurrentPin() {
+      const slot = Math.floor(Date.now() / (CONFIG.PIN_INTERVAL_HOURS * 3600 * 1000));
+      const str = `${CONFIG.SECRET_SEED}-${slot}`;
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return String(Math.abs(hash) % 9000 + 1000);
+    }
+
+    function getStamps() {
+      return parseInt(localStorage.getItem(STORAGE_STAMPS) || '0', 10);
+    }
+
+    function setStamps(n) {
+      localStorage.setItem(STORAGE_STAMPS, String(n));
+    }
+
+    function render() {
+      const stamps = getStamps();
+      const grid = document.getElementById('stampsGrid');
+      grid.innerHTML = '';
+
+      for (let i = 1; i <= CONFIG.TOTAL_STAMPS; i++) {
+        const div = document.createElement('div');
+        const isFree = i === CONFIG.TOTAL_STAMPS;
+        const isActive = i <= stamps;
+        div.className = `stamp ${isActive ? 'active' : ''} ${isFree ? 'free' : ''}`;
+        div.innerHTML = isFree
+          ? `<div>${isActive ? '🎁' : '✨'}</div><span>السادسة مجاناً</span>`
+          : `<div>${isActive ? '☕' : '○'}</div><span>قهوة ${i}</span>`;
+        grid.appendChild(div);
+      }
+
+      const readyToClaim = stamps >= CONFIG.TOTAL_STAMPS;
+      document.getElementById('pinSection').style.display = readyToClaim ? 'none' : 'flex';
+      document.getElementById('claimBtn').style.display = readyToClaim ? 'block' : 'none';
+      updateCooldownUI();
+    }
+
+    function getRemainingMs() {
+      const last = parseInt(localStorage.getItem(STORAGE_LAST_TIME) || '0', 10);
+      const waitMs = CONFIG.COOLDOWN_HOURS * 3600 * 1000;
+      return Math.max(0, (last + waitMs) - Date.now());
+    }
+
+    function updateCooldownUI() {
+      const rem = getRemainingMs();
+      const btn = document.getElementById('stampBtn');
+      const txt = document.getElementById('cooldownText');
+
+      if (rem > 0) {
+        const mins = Math.ceil(rem / 60000);
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        btn.disabled = true;
+        txt.textContent = `يمكنك تسجيل الختم القادم بعد ${h > 0 ? h + ' ساعة و ' : ''}${m} دقيقة`;
+      } else {
+        btn.disabled = false;
+        txt.textContent = '';
+      }
+    }
+
+    function showMsg(text, type) {
+      const el = document.getElementById('msg');
+      el.textContent = text;
+      el.className = `msg ${type}`;
+    }
+
+    function addStamp() {
+      if (getRemainingMs() > 0) {
+        showMsg('لا يمكنك تسجيل ختم الآن، انتظر انتهاء المهلة.', 'err');
+        return;
+      }
+      const entered = document.getElementById('pinInput').value.trim();
+      if (entered !== getCurrentPin()) {
+        showMsg('الرقم السري غير صحيح! اسأل الكاشير عن الرقم الحالي.', 'err');
+        return;
+      }
+      const next = Math.min(CONFIG.TOTAL_STAMPS, getStamps() + 1);
+      setStamps(next);
+      localStorage.setItem(STORAGE_LAST_TIME, String(Date.now()));
+      document.getElementById('pinInput').value = '';
+      showMsg(next === CONFIG.TOTAL_STAMPS ? 'مبروك! قهوتك السادسة جاهزة مجاناً 🎉' : 'تم تسجيل ختمك بنجاح! ☕', 'ok');
+      render();
+    }
+
+    function claimFreeCoffee() {
+      if (confirm('هل تم تسليم القهوة المجانية للعميل؟ سيتم تصفير الكارت.')) {
+        setStamps(0);
+        localStorage.removeItem(STORAGE_LAST_TIME);
+        showMsg('ألف هنا! تم بدء كارت جديد.', 'ok');
+        render();
+      }
+    }
+
+    render();
+    setInterval(updateCooldownUI, 30000);
+  </script>
+</body>
+</html>

@@ -3,135 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ترويقة - شاشة الكاشير</title>
+  <title>ترويقة - لوحة الكاشير</title>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --bg: #0b0b0c;
-      --card: #151412;
-      --gold: #d4af37;
-      --text: #f5f0e1;
-      --muted: #a69c85;
-    }
+    :root { --bg:#0b0b0c; --card:#151412; --gold:#d4af37; --soft:rgba(212,175,55,0.25); --text:#f5f0e1; --muted:#a69c85; }
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #1d1a14 0%, var(--bg) 60%);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-    }
-    .panel {
-      width: 100%;
-      max-width: 480px;
-      background: var(--card);
-      border: 1.5px solid var(--gold);
-      border-radius: 22px;
-      padding: 28px 22px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-    }
-    h1 {
-      margin: 0;
-      color: var(--gold);
-      font-size: 28px;
-      font-weight: 900;
-    }
-    .sub {
-      color: var(--muted);
-      font-size: 13px;
-      margin: 4px 0 20px;
-    }
-    .pin-box {
-      background: #0d0c0b;
-      border: 2px solid var(--gold);
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-    .pin-label { font-size: 13px; color: var(--muted); }
-    .pin {
-      font-size: 56px;
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 10px;
-      margin: 6px 0;
-      line-height: 1;
-    }
-    .timer { font-size: 13px; color: var(--text); }
-    .qr-wrap {
-      background: #fff;
-      display: inline-block;
-      padding: 12px;
-      border-radius: 14px;
-      margin: 10px 0;
-    }
-    .qr-url {
-      font-size: 11px;
-      color: var(--muted);
-      word-break: break-all;
-      margin-top: 6px;
-    }
+    body { margin:0; background:radial-gradient(circle at top,#1d1a14 0%,var(--bg) 60%); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px; }
+    .panel { width:100%; max-width:520px; background:var(--card); border:1.5px solid var(--gold); border-radius:22px; padding:24px; text-align:center; }
+    h1 { margin:0; color:var(--gold); font-size:26px; }
+    .pin-box { background:#0d0c0b; border:2px solid var(--gold); border-radius:16px; padding:14px; margin:16px 0; }
+    .pin { font-size:48px; font-weight:900; color:var(--gold); letter-spacing:8px; line-height:1.1; }
+    .qr-wrap { background:#fff; display:inline-block; padding:10px; border-radius:12px; margin-bottom:18px; }
+    .search-row { display:flex; gap:8px; }
+    input { flex:1; padding:11px; border-radius:12px; border:1px solid var(--soft); background:#0d0c0b; color:var(--text); font-size:15px; outline:none; }
+    button { padding:11px 16px; border-radius:12px; border:none; background:var(--gold); color:#111; font-weight:800; cursor:pointer; }
+    .result { margin-top:14px; background:#0d0c0b; border:1px solid var(--soft); border-radius:14px; padding:14px; text-align:right; display:none; }
+    .actions { display:flex; gap:8px; margin-top:12px; }
+    .btn-green { background:#2ecc71; color:#0b0b0c; flex:1; }
+    .btn-gold { flex:1; }
   </style>
 </head>
 <body>
   <div class="panel">
     <h1>لوحة الكاشير - ترويقة</h1>
-    <p class="sub">اعرض الرقم السري للعميل عند الدفع لتسجيل الختم</p>
 
     <div class="pin-box">
-      <div class="pin-label">الرقم السري للساعة الحالية</div>
+      <div style="font-size:12px;color:var(--muted)">الرقم السري الحالي</div>
       <div class="pin" id="pinDisplay">----</div>
-      <div class="timer" id="timerDisplay">يتغير بعد: --:--</div>
+      <div id="timerDisplay" style="font-size:12px;">--:--</div>
     </div>
 
     <div class="qr-wrap">
-      <img id="qrImg" width="180" height="180" alt="QR Code" />
+      <img id="qrImg" width="150" height="150" alt="QR" />
     </div>
-    <div class="qr-url" id="urlText"></div>
+
+    <div class="search-row">
+      <input id="searchPhone" type="tel" inputmode="numeric" placeholder="ابحث برقم موبايل العميل..." />
+      <button onclick="findCustomer()">بحث</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div>الاسم: <strong id="rName"></strong></div>
+      <div>الموبايل: <span id="rPhone"></span></div>
+      <div>الأختام الحالية: <strong id="rStamps"></strong> / 6</div>
+      <div>إجمالي القهاوي: <span id="rTotal"></span> • الهدايا المصروفة: <span id="rFree"></span></div>
+      <div class="actions">
+        <button class="btn-gold" onclick="manualStamp()">+ تأكيد ختم</button>
+        <button class="btn-green" onclick="redeemFree()">صرف السادسة وتصفير</button>
+      </div>
+    </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // ====== نفس الإعدادات الموجودة في index.html ======
     const CONFIG = {
+      SUPABASE_URL: 'https://jprsdzbkryggodfwoxap.supabase.co',
+      SUPABASE_ANON_KEY: 'sb_publishable_H6Hqjlx8fCebPBGxfKz1AA_Hs0pvJ12',
+      CUSTOMER_URL: 'https://tarweqa.github.io/cafe/',
       SECRET_SEED: 'TARWEEQA_2026_SECRET',
+      TOTAL_STAMPS: 6,
       PIN_INTERVAL_HOURS: 1
     };
+
+    const sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
+    let foundCustomer = null;
 
     function getCurrentPin() {
       const slot = Math.floor(Date.now() / (CONFIG.PIN_INTERVAL_HOURS * 3600 * 1000));
       const str = `${CONFIG.SECRET_SEED}-${slot}`;
       let hash = 0;
-      for (let i = 0; i < str.length; i++) {
-        hash = ((hash << 5) - hash) + str.charCodeAt(i);
-        hash |= 0;
-      }
+      for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; }
       return String(Math.abs(hash) % 9000 + 1000);
     }
 
-    function updateCashier() {
-      const intervalMs = CONFIG.PIN_INTERVAL_HOURS * 3600 * 1000;
-      const now = Date.now();
-      const remMs = intervalMs - (now % intervalMs);
-      const mins = Math.floor(remMs / 60000);
-      const secs = Math.floor((remMs % 60000) / 1000);
-
+    function tick() {
+      const ms = CONFIG.PIN_INTERVAL_HOURS * 3600000;
+      const rem = ms - (Date.now() % ms);
       document.getElementById('pinDisplay').textContent = getCurrentPin();
       document.getElementById('timerDisplay').textContent =
-        `يتغير تلقائياً بعد: ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        `يتغير بعد: ${String(Math.floor(rem/60000)).padStart(2,'0')}:${String(Math.floor((rem%60000)/1000)).padStart(2,'0')}`;
     }
 
-    // توليد QR Code يشير تلقائياً لملف العميل (index.html) في نفس الفولدر
-    const customerUrl = 'https://tarweqa.github.io/cafe/index';
     document.getElementById('qrImg').src =
-      `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(customerUrl)}`;
-    document.getElementById('urlText').textContent = customerUrl;
+      `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(CONFIG.CUSTOMER_URL)}`;
 
-    updateCashier();
-    setInterval(updateCashier, 1000);
+    async function findCustomer() {
+      const phone = document.getElementById('searchPhone').value.replace(/\D/g, '');
+      const { data } = await sb.from('customers').select('*').eq('phone', phone).maybeSingle();
+      if (!data) return alert('الرقم ده مش مسجل');
+      foundCustomer = data;
+      document.getElementById('resultBox').style.display = 'block';
+      document.getElementById('rName').textContent = data.name;
+      document.getElementById('rPhone').textContent = data.phone;
+      document.getElementById('rStamps').textContent = data.stamps;
+      document.getElementById('rTotal').textContent = data.total_coffees;
+      document.getElementById('rFree').textContent = data.free_redeemed;
+    }
+
+    async function manualStamp() {
+      if (!foundCustomer) return;
+      const next = Math.min(CONFIG.TOTAL_STAMPS, foundCustomer.stamps + 1);
+      const { data } = await sb.from('customers').update({
+        stamps: next,
+        total_coffees: foundCustomer.total_coffees + 1,
+        last_stamp_at: new Date().toISOString()
+      }).eq('id', foundCustomer.id).select().single();
+      await sb.from('visits').insert({ customer_id: foundCustomer.id, action: 'stamp' });
+      foundCustomer = data;
+      findCustomer();
+    }
+
+    async function redeemFree() {
+      if (!foundCustomer) return;
+      if (!confirm('تأكيد صرف القهوة السادسة مجاناً وتصفير الكارت؟')) return;
+      const { data } = await sb.from('customers').update({
+        stamps: 0,
+        free_redeemed: foundCustomer.free_redeemed + 1
+      }).eq('id', foundCustomer.id).select().single();
+      await sb.from('visits').insert({ customer_id: foundCustomer.id, action: 'redeem' });
+      foundCustomer = data;
+      findCustomer();
+    }
+
+    tick();
+    setInterval(tick, 1000);
   </script>
 </body>
 </html>

@@ -125,7 +125,7 @@
     }
 
     // توليد QR Code يشير تلقائياً لملف العميل (index.html) في نفس الفولدر
-    const customerUrl = window.location.href.replace(/cashier\.html.*$/i, 'index.html');
+    const customerUrl = 'https://tarweqa.github.io/cafe/index';
     document.getElementById('qrImg').src =
       `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(customerUrl)}`;
     document.getElementById('urlText').textContent = customerUrl;
